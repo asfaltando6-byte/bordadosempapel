@@ -5,3 +5,41 @@ document.querySelector('#gallery').innerHTML=themes.map(([title,file],i)=>`<figu
 const bonuses=[['Envelopes para imprimir','Um acabamento delicado para acompanhar seus cartões.','envelopes'],['Etiquetas para presentes','O detalhe final para sua embalagem.','tags'],['Cartões de acompanhamento','Espaço para escrever uma mensagem especial.','cards'],['Guia de acabamento','Orientações para montar e apresentar suas peças.','guide']];
 document.querySelector('#bonuses').innerHTML=bonuses.map(([title,desc,file],i)=>`<article class="bonus"><div class="bonus-photo bonus-${i}" role="img" aria-label="Imagem ilustrativa de ${title}"><span class="bonus-badge">BÔNUS ${String(i+1).padStart(2,'0')}</span></div><div class="bonus-content"><span class="eyebrow">PRESENTE PARA VOCÊ · PDF</span><h3>${title}</h3><p>${desc}</p><div class="bonus-value"><small>Valor de referência sugerido</small><s>R$ ${[14.90,9.90,9.90,14.90][i].toFixed(2).replace('.',',')}</s><strong>GRÁTIS NO KIT COMPLETO</strong></div></div></article>`).join('');
 document.querySelector('#year').textContent=new Date().getFullYear();
+
+
+// Keep the mobile CTA available after the hero, without covering the plan choices.
+(()=>{
+ const sticky=document.getElementById('mobile-cta');
+ const heroButton=document.querySelector('.hero .button');
+ const offers=document.getElementById('ofertas');
+ if(!sticky||!heroButton||!offers)return;
+ let heroPassed=false,offersVisible=false;
+ const update=()=>{sticky.hidden=!heroPassed||offersVisible;};
+ if('IntersectionObserver' in window){
+  const heroObserver=new IntersectionObserver(([entry])=>{
+   heroPassed=entry.boundingClientRect.bottom<=0;
+   update();
+  });
+  const offersObserver=new IntersectionObserver(([entry])=>{
+   offersVisible=entry.isIntersecting;
+   update();
+  });
+  heroObserver.observe(heroButton);
+  offersObserver.observe(offers);
+ }else{
+  let scheduled=false;
+  const measure=()=>{
+   scheduled=false;
+   heroPassed=heroButton.getBoundingClientRect().bottom<=0;
+   const rect=offers.getBoundingClientRect();
+   offersVisible=rect.top<window.innerHeight&&rect.bottom>0;
+   update();
+  };
+  const schedule=()=>{
+   if(!scheduled){scheduled=true;window.requestAnimationFrame(measure);}
+  };
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  measure();
+ }
+})();
