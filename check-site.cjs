@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');const html=fs.readFileSync('dist/index.html','utf8');
-assert(html.includes('href="https://pay.cakto.com.br/3b77v6z"'));
-assert(html.includes('href="https://pay.cakto.com.br/i5a2nnx"'));
+assert(html.includes('href="https://pay.wiapy.com/6b0fef01a3f9e70cf17829e5"'));
+assert(html.includes('href="https://pay.wiapy.com/6b0ff07ba3f9e70cf178c579"'));
 assert(!html.includes('<dialog'));
 assert(!html.includes('fonts.googleapis'));
 const inline=html.match(/<script>([\s\S]*?)<\/script>/)[1];
