@@ -30,3 +30,6 @@
  .delivery-badge span{font-size:14px}
 }
 @media(max-width:360px){.mobile-cta__button{padding-inline:9px;font-size:11px}.mobile-cta__copy span{font-size:13px}}
+
+/* Avoid fetching decorative photo sheets before their sections are nearby. */
+[data-lazy-bg]{background-image:none}
