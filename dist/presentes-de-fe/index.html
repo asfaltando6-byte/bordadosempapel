@@ -50,7 +50,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   const config = {
-    linkUrl: "https://pay.wiapy.com/checkout/undefined",
+    linkUrl: "https://pay.wiapy.com/checkout/6b18bf19fb6a0fc44c6af876",
     linkText: "SIM, QUERO ADICIONAR COM DESCONTO",
     styles: {
       backgroundColor: "#285c46",
@@ -68,8 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
     refusalLinkColor: "#657387"
   };
   const mount = document.getElementById('wiapy_upsell');
-  // A Wiapy forneceu um checkout sem identificador. Não iniciar uma cobrança
-  // nem direcionar o cliente a uma oferta inexistente até corrigir linkUrl.
+  // Impede uma oferta inválida caso o identificador seja removido por engano.
   const incomplete = /\/undefined(?:[/?#]|$)/.test(new URL(config.linkUrl).pathname);
   if (incomplete || typeof window.initWiapyUpsell !== 'function') {
     const button = document.createElement('button');
