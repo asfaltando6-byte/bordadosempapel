@@ -53,5 +53,5 @@ document.querySelector('#year').textContent=new Date().getFullYear();
 
 
 
-// Pause gallery only by request or while away from the viewport.
-(()=>{const section=document.querySelector('.results'),button=document.querySelector('.result-pause');if(!section||!button)return;button.addEventListener('click',()=>{const paused=section.classList.toggle('is-paused');button.setAttribute('aria-pressed',String(paused));button.textContent=paused?'Continuar carrossel':'Pausar carrossel';});if('IntersectionObserver' in window){const observer=new IntersectionObserver(([entry])=>section.classList.toggle('is-offscreen',!entry.isIntersecting),{rootMargin:'150px'});observer.observe(section);}})();
+// Keep the automatic gallery running while its section is visible.
+(()=>{const section=document.querySelector('.results');if(!section)return;if('IntersectionObserver' in window){const observer=new IntersectionObserver(([entry])=>section.classList.toggle('is-offscreen',!entry.isIntersecting),{rootMargin:'150px'});observer.observe(section);}})();
