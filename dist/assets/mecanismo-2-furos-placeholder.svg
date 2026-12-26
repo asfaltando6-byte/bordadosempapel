@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600" role="img" aria-labelledby="title desc">
+  <title id="title">Ilustração provisória da preparação dos furos de uma cruz florida</title>
+  <desc id="desc">O mesmo motivo de cruz com três flores é perfurado sobre uma base. Substitua este arquivo pela fotografia mecanismo-2-furos.webp.</desc>
+  <defs><pattern id="cork" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#d9c6a4"/><circle cx="3" cy="4" r="1" fill="#b49b73"/><circle cx="9" cy="10" r="1.5" fill="#c3ad86"/></pattern></defs>
+  <rect width="400" height="600" fill="#f3eee3"/>
+  <rect x="27" y="39" width="346" height="528" rx="10" fill="url(#cork)"/>
+  <rect x="47" y="58" width="306" height="488" rx="3" fill="#fffefa" stroke="#e2dace" stroke-width="2"/>
+  <g fill="none" stroke="#345171" stroke-linecap="round" stroke-width="4" stroke-dasharray=".1 11">
+    <path d="M179 100H219V177H279V218H219V363H179V218H119V177H179Z"/>
+    <path d="M190 463Q119 406 115 298M213 465Q286 406 286 300"/>
+    <path d="M129 376Q96 346 108 324Q137 335 137 362M137 396Q104 385 101 366Q132 366 150 386M149 414Q125 422 115 406Q135 392 159 405M274 376Q307 346 294 324Q267 335 266 363M266 396Q300 385 302 366Q271 367 253 387M254 414Q279 422 289 406Q267 391 243 405"/>
+    <path d="M144 357C120 325 151 307 161 334C176 304 199 329 177 349C208 348 205 376 180 374C191 398 158 403 156 379C133 400 114 375 144 357Z"/>
+    <path d="M235 357C211 325 242 307 252 334C267 304 290 329 268 349C299 348 296 376 271 374C282 398 249 403 247 379C224 400 205 375 235 357Z"/>
+    <path d="M185 439C161 407 192 389 202 416C217 386 240 411 218 431C249 430 246 458 221 456C232 480 199 485 197 461C174 482 155 457 185 439Z"/>
+  </g>
+  <g transform="rotate(32 282 198)"><rect x="269" y="82" width="28" height="99" rx="12" fill="#b58b50" stroke="#906c38" stroke-width="2"/><path d="M282 179V254" stroke="#667582" stroke-width="5"/><path d="M282 254V268" stroke="#667582" stroke-width="2"/></g>
+  <circle cx="219" cy="231" r="4" fill="#2f3c46"/>
+</svg>

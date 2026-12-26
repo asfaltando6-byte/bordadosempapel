@@ -1,0 +1,65 @@
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const html=fs.readFileSync('dist/index.html','utf8');
+const beforePath='.openai/conversion-before/index.html';
+const before=fs.existsSync(beforePath)?fs.readFileSync(beforePath,'utf8'):null;
+const js=fs.readFileSync('dist/app.js','utf8');
+const sections=source=>[...source.matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m=>m[0]);
+if(before){
+const oldSections=sections(before),newSections=sections(html);
+assert.equal(newSections.length,oldSections.length+1,'Only the requested mechanism section may be added');
+let cursor=0;
+for(const original of oldSections){
+ const open=original.match(/^<section[^>]*>/)[0];
+ const index=html.indexOf(open,cursor);
+ assert(index>=cursor,'Original sections must retain their order: '+open);
+ cursor=index+open.length;
+ if(!/^<section class="(?:hero|offers|faq)\b/.test(original))assert(html.includes(original),'An existing middle section changed: '+open);
+}
+assert.equal(html.match(/<h1>[\s\S]*?<\/h1>/)[0],before.match(/<h1>[\s\S]*?<\/h1>/)[0]);
+}
+const hero=html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+assert(hero.indexOf('hero-primary-cta')<hero.indexOf('class="lead"'));
+assert(hero.indexOf('hero-offer')<hero.indexOf('hero-primary-cta'));
+assert(hero.includes('QUERO OS MOLDES — A PARTIR DE R$ 9,90'));
+assert(html.indexOf('id="como-funciona"')<html.indexOf('<section class="samples">'));
+const checkoutLinks=source=>[...source.matchAll(/href="(https:\/\/pay\.wiapy\.com\/[^"\s]+)"/g)].map(m=>m[1]).sort();
+assert.deepEqual(checkoutLinks(html),['https://pay.wiapy.com/6b0fef01a3f9e70cf17829e5','https://pay.wiapy.com/6b0ff07ba3f9e70cf178c579'].sort(),'Checkout links must stay unchanged');
+assert(!html.includes('class="button secondary"'),'Both kit buttons must have equal visual emphasis');
+assert.equal((html.match(/class="plan-action"/g)||[]).length,2);
+assert.equal((html.match(/class="plan-trust"/g)||[]).length,2);
+assert.equal((html.match(/class="payment-methods"/g)||[]).length,2);
+assert(html.indexOf('class="kit-comparison"')<html.indexOf('class="plans"'));
+assert.equal((html.match(/<details>/g)||[]).length,10);
+if(before)for(const faq of before.matchAll(/<details>[\s\S]*?<\/details>/g))assert(html.includes(faq[0]),'Existing FAQ was removed or shortened');
+for(const name of ['mecanismo-1-molde.webp','mecanismo-2-furos.webp','mecanismo-3-peca.webp'])assert(html.includes(name));
+for(const label of html.matchAll(/<(?:a|button)\b[^>]*>([\s\S]*?)<\/(?:a|button)>/g))assert(!/\b(?:compre|pague)\b/i.test(label[1]));
+assert(html.includes('mailto:asfaltando6@gmail.com'));
+assert(html.includes('Ver kits — a partir de R$ 9,90'));
+if(before)assert.equal(js,fs.readFileSync('.openai/conversion-before/app.js','utf8'),'Existing JS and tracking behavior must stay unchanged');
+// Exercise the real sticky implementation, including re-entry to the kits and the fallback.
+function simulate(withObserver){
+ const sticky={hidden:true},heroButton={getBoundingClientRect:()=>({bottom:80})},offers={getBoundingClientRect:()=>({top:900,bottom:2000})};
+ const observers=[],listeners={};
+ const document={querySelector:s=>s==='.hero .button'?heroButton:s==='.results'?null:{innerHTML:''},querySelectorAll:()=>[],getElementById:id=>id==='mobile-cta'?sticky:id==='ofertas'?offers:{textContent:''}};
+ const window={innerHeight:700,requestAnimationFrame:f=>f(),addEventListener:(name,callback)=>{listeners[name]=callback;}};
+ const context={document,window,Date};
+ if(withObserver){context.IntersectionObserver=class{constructor(callback){this.callback=callback;observers.push(this);}observe(target){this.target=target;}unobserve(){}};window.IntersectionObserver=context.IntersectionObserver;}
+ vm.runInNewContext(js,context);
+ if(withObserver){
+  const h=observers.find(o=>o.target===heroButton),o=observers.find(o=>o.target===offers);
+  h.callback([{boundingClientRect:{bottom:80}}]);assert.equal(sticky.hidden,true);
+  h.callback([{boundingClientRect:{bottom:-1}}]);o.callback([{isIntersecting:false}]);assert.equal(sticky.hidden,false);
+  o.callback([{isIntersecting:true}]);assert.equal(sticky.hidden,true,'Sticky must hide while kits are visible');
+  o.callback([{isIntersecting:false}]);assert.equal(sticky.hidden,false);
+  h.callback([{boundingClientRect:{bottom:80}}]);assert.equal(sticky.hidden,true);
+ }else{
+  assert.equal(sticky.hidden,true);
+  heroButton.getBoundingClientRect=()=>({bottom:-1});listeners.scroll();assert.equal(sticky.hidden,false);
+  offers.getBoundingClientRect=()=>({top:300,bottom:1700});listeners.scroll();assert.equal(sticky.hidden,true);
+  offers.getBoundingClientRect=()=>({top:-900,bottom:-1});listeners.resize();assert.equal(sticky.hidden,false);
+ }
+}
+simulate(true);simulate(false);
+console.log('Verified all original middle sections and FAQ, kit links and facts, first-screen CTA order, matching image slots, and sticky visibility with and without IntersectionObserver.');
