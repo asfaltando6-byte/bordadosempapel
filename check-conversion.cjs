@@ -11,7 +11,7 @@ const oldSections=sections(before),newSections=sections(html);
 assert.equal(newSections.length,oldSections.length-1,'Only the requested receive section may be removed');
 let cursor=0;
 for(const original of oldSections){
- if(/^<section class="receive section"/.test(original))continue;
+ if(/^<section class="(?:receive section|section results)"/.test(original))continue;
  const open=original.match(/^<section[^>]*>/)[0];
  const index=html.indexOf(open,cursor);
  assert(index>=cursor,'Original sections must retain their order: '+open);
@@ -21,6 +21,7 @@ for(const original of oldSections){
 assert.equal(html.match(/<h1>[\s\S]*?<\/h1>/)[0],before.match(/<h1>[\s\S]*?<\/h1>/)[0]);
 }
 const hero=html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+assert(html.indexOf('class="section results"')<html.indexOf('id="bonuses"'),'Videos must precede the bonuses');
 assert(hero.indexOf('hero-primary-cta')>hero.indexOf('class="hero-art"'));
 assert(hero.indexOf('hero-primary-cta')<hero.indexOf('class="hero-desc"'));
 assert(hero.indexOf('class="lead"')<hero.indexOf('class="hero-art"'));
