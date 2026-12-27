@@ -2,7 +2,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('nod
 const html=fs.readFileSync('dist/index.html','utf8'),before=fs.readFileSync('.openai/video-before/index.html','utf8');
 const pattern=/<section class="section results"[\s\S]*?<\/section>/;
 const section=html.match(pattern)[0],old=before.match(pattern)[0];
-const normalize=source=>source.replace(pattern,'').replace(/<p class="hero-desc">[\s\S]*?<\/p>/,'').replace('style.css?v=10','style.css?v=9').replace('app.js?v=9','app.js?v=8').replace(/>\s+</g,'><');
+const normalizeCheckout=source=>source.replaceAll("https://pay.wiapy.com/6b0fef01a3f9e70cf17829e5","https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=74AU6DB&code=direct".replaceAll('&','&amp;')).replaceAll("https://pay.wiapy.com/6b0ff07ba3f9e70cf178c579","https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=3VQNWRZ&code=direct".replaceAll('&','&amp;')).replaceAll('checkout da Wiapy','checkout da Wiven').replace(/^\s*<span>[^\n]*Google Pay<\/span>\r?\n?/gm,'');
+const normalize=source=>normalizeCheckout(source).replace(pattern,'').replace(/<p class="hero-desc">[\s\S]*?<\/p>/,'').replace('style.css?v=10','style.css?v=9').replace('app.js?v=9','app.js?v=8').replace(/>\s+</g,'><');
 assert.equal(normalize(html),normalize(before),'Only the requested section, its location and cache versions may change');
 const ordered=[...html.matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m=>m[0]);
 const videoIndex=ordered.findIndex(s=>s.includes('result-carousel--videos'));

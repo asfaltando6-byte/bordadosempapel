@@ -5,6 +5,7 @@ const html=fs.readFileSync('dist/index.html','utf8');
 const beforePath='.openai/refinement-before/index.html';
 const before=fs.existsSync(beforePath)?fs.readFileSync(beforePath,'utf8'):null;
 const js=fs.readFileSync('dist/app.js','utf8');
+const normalizeCheckout=source=>source.replaceAll("https://pay.wiapy.com/6b0fef01a3f9e70cf17829e5","https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=74AU6DB&code=direct".replaceAll('&','&amp;')).replaceAll("https://pay.wiapy.com/6b0ff07ba3f9e70cf178c579","https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=3VQNWRZ&code=direct".replaceAll('&','&amp;')).replaceAll('checkout da Wiapy','checkout da Wiven').replace(/^\s*<span>[^\n]*Google Pay<\/span>\r?\n?/gm,'');
 const sections=source=>[...source.matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m=>m[0]);
 if(before){
 const oldSections=sections(before),newSections=sections(html);
@@ -16,7 +17,7 @@ for(const original of oldSections){
  const index=html.indexOf(open,cursor);
  assert(index>=cursor,'Original sections must retain their order: '+open);
  cursor=index+open.length;
- if(!/^<section class="(?:hero|offers|audience|section results)\b/.test(original))assert(html.includes(original),'An unrelated section changed: '+open);
+ if(!/^<section class="(?:hero|offers|audience|section results)\b/.test(original))assert(html.includes(normalizeCheckout(original)),'An unrelated section changed: '+open);
 }
 assert.equal(html.match(/<h1>[\s\S]*?<\/h1>/)[0],before.match(/<h1>[\s\S]*?<\/h1>/)[0]);
 }
@@ -32,15 +33,15 @@ assert(!html.includes('class="creative-pause"'));
 assert(!html.includes('class="receive section"'));
 assert(hero.includes('QUERO OS MOLDES — A PARTIR DE R$ 9,90'));
 assert(html.indexOf('id="como-funciona"')<html.indexOf('<section class="samples">'));
-const checkoutLinks=source=>[...source.matchAll(/href="(https:\/\/pay\.wiapy\.com\/[^"\s]+)"/g)].map(m=>m[1]).sort();
-assert.deepEqual(checkoutLinks(html),['https://pay.wiapy.com/6b0fef01a3f9e70cf17829e5','https://pay.wiapy.com/6b0ff07ba3f9e70cf178c579'].sort(),'Checkout links must stay unchanged');
+const checkoutLinks=source=>[...source.matchAll(/href="(https:\/\/checkout\.wiven\.com\.br\/[^"\s]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')).sort();
+assert.deepEqual(checkoutLinks(html),['https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=74AU6DB&code=direct','https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=3VQNWRZ&code=direct'].sort(),'Each kit must use its assigned Wiven checkout');
 assert(!html.includes('class="button secondary"'),'Both kit buttons must have equal visual emphasis');
 assert.equal((html.match(/class="plan-action"/g)||[]).length,2);
 assert.equal((html.match(/class="plan-trust"/g)||[]).length,2);
 assert.equal((html.match(/class="payment-methods"/g)||[]).length,2);
 assert(!html.includes('class="kit-comparison"'));
 assert.equal((html.match(/<details>/g)||[]).length,10);
-if(before)for(const faq of before.matchAll(/<details>[\s\S]*?<\/details>/g))assert(html.includes(faq[0]),'Existing FAQ was removed or shortened');
+if(before)for(const faq of before.matchAll(/<details>[\s\S]*?<\/details>/g))assert(html.includes(normalizeCheckout(faq[0])),'Existing FAQ was removed or shortened');
 for(const name of ['mecanismo-1-molde.webp','mecanismo-2-furos.webp','mecanismo-3-peca.webp'])assert(html.includes(name));
 for(const label of html.matchAll(/<(?:a|button)\b[^>]*>([\s\S]*?)<\/(?:a|button)>/g))assert(!/\b(?:compre|pague)\b/i.test(label[1]));
 assert(!html.includes('mailto:asfaltando6@gmail.com'));
