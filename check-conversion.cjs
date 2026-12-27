@@ -16,7 +16,7 @@ for(const original of oldSections){
  const index=html.indexOf(open,cursor);
  assert(index>=cursor,'Original sections must retain their order: '+open);
  cursor=index+open.length;
- if(!/^<section class="(?:hero|offers|audience)\b/.test(original))assert(html.includes(original),'An unrelated section changed: '+open);
+ if(!/^<section class="(?:hero|offers|audience|section results)\b/.test(original))assert(html.includes(original),'An unrelated section changed: '+open);
 }
 assert.equal(html.match(/<h1>[\s\S]*?<\/h1>/)[0],before.match(/<h1>[\s\S]*?<\/h1>/)[0]);
 }
@@ -46,7 +46,7 @@ assert(!html.includes('mailto:asfaltando6@gmail.com'));
 assert(!html.includes('class="support-contact"'));
 assert(!html.includes('class="footer-support"'));
 assert(html.includes('Ver kits — a partir de R$ 9,90'));
-if(before)assert.equal(js,fs.readFileSync('.openai/refinement-before/app.js','utf8'),'Existing JS and tracking behavior must stay unchanged');
+if(before)assert(js.startsWith(fs.readFileSync('.openai/refinement-before/app.js','utf8')),'Existing JS and tracking behavior must stay unchanged');
 // Exercise the real sticky implementation, including re-entry to the kits and the fallback.
 function simulate(withObserver){
  const sticky={hidden:true},heroButton={getBoundingClientRect:()=>({bottom:80})},offers={getBoundingClientRect:()=>({top:900,bottom:2000})};

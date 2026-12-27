@@ -55,3 +55,37 @@ document.querySelector('#year').textContent=new Date().getFullYear();
 
 // Keep the automatic gallery running while its section is visible.
 (()=>{const section=document.querySelector('.results');if(!section)return;if('IntersectionObserver' in window){const observer=new IntersectionObserver(([entry])=>section.classList.toggle('is-offscreen',!entry.isIntersecting),{rootMargin:'150px'});observer.observe(section);}})();
+
+// Load silent clips only as their cards enter the viewport; pause offscreen playback.
+(()=>{
+ const videos=[...document.querySelectorAll('.result-video')];
+ if(!videos.length)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const states=new Map();
+ const hydrate=video=>{if(!video.getAttribute('src')){video.src=video.dataset.videoSrc;video.load();}};
+ const sync=video=>{
+  const state=states.get(video);
+  const button=video.parentElement.querySelector('.video-toggle');
+  const shouldPlay=state.visible&&!document.hidden&&!state.paused&&(!reduced.matches||state.requested);
+  video.muted=true;video.defaultMuted=true;video.volume=0;
+  if(shouldPlay){hydrate(video);const promise=video.play();if(promise)promise.catch(()=>{button?.setAttribute('aria-label','Reproduzir vídeo');if(button)button.firstElementChild.textContent='▶';});}
+  else video.pause();
+  if(button){button.setAttribute('aria-pressed',String(state.paused));button.setAttribute('aria-label',shouldPlay?'Pausar vídeo':'Reproduzir vídeo');button.firstElementChild.textContent=shouldPlay?'Ⅱ':'▶';}
+ };
+ videos.forEach(video=>{
+  states.set(video,{visible:false,paused:false,requested:false});
+  video.muted=true;video.defaultMuted=true;video.volume=0;video.autoplay=false;
+  video.parentElement.querySelector('.video-toggle')?.addEventListener('click',()=>{const state=states.get(video);state.paused=!video.paused;state.requested=true;sync(video);});
+ });
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{states.get(entry.target).visible=entry.isIntersecting;sync(entry.target);}),{threshold:0.12});
+  videos.forEach(video=>observer.observe(video));
+ }else{
+  let scheduled=false;
+  const measure=()=>{scheduled=false;videos.forEach(video=>{const r=video.getBoundingClientRect();states.get(video).visible=r.top<window.innerHeight&&r.bottom>0&&r.left<window.innerWidth&&r.right>0;sync(video);});};
+  const schedule=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(measure);}};
+  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});measure();
+ }
+ document.addEventListener('visibilitychange',()=>videos.forEach(sync));
+ reduced.addEventListener?.('change',()=>videos.forEach(sync));
+})();
