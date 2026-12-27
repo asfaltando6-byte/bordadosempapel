@@ -5,7 +5,7 @@ const html=fs.readFileSync('dist/index.html','utf8');
 const beforePath='.openai/refinement-before/index.html';
 const before=fs.existsSync(beforePath)?fs.readFileSync(beforePath,'utf8'):null;
 const js=fs.readFileSync('dist/app.js','utf8');
-const normalizeCheckout=source=>source.replaceAll("https://pay.wiapy.com/6b0fef01a3f9e70cf17829e5","https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=74AU6DB&code=direct".replaceAll('&','&amp;')).replaceAll("https://pay.wiapy.com/6b0ff07ba3f9e70cf178c579","https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=3VQNWRZ&code=direct".replaceAll('&','&amp;')).replaceAll('checkout da Wiapy','checkout da Wiven').replace(/^\s*<span>[^\n]*Google Pay<\/span>\r?\n?/gm,'');
+const normalizeCheckout=source=>source.replaceAll("https://pay.wiapy.com/6b0fef01a3f9e70cf17829e5","https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=74AU6DB&code=direct".replaceAll('&','&amp;')).replaceAll("https://pay.wiapy.com/6b0ff07ba3f9e70cf178c579","https://checkout.wiven.com.br/checkout/cmy5ub2eo3w2d01ofyofoya4b?offer=FR57ENB&code=direct".replaceAll('&','&amp;')).replaceAll('checkout da Wiapy','checkout da Wiven').replace(/^\s*<span>[^\n]*Google Pay<\/span>\r?\n?/gm,'');
 const sections=source=>[...source.matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m=>m[0]);
 if(before){
 const oldSections=sections(before),newSections=sections(html);
@@ -34,7 +34,7 @@ assert(!html.includes('class="receive section"'));
 assert(hero.includes('QUERO OS MOLDES — A PARTIR DE R$ 9,90'));
 assert(html.indexOf('id="como-funciona"')<html.indexOf('<section class="samples">'));
 const checkoutLinks=source=>[...source.matchAll(/href="(https:\/\/checkout\.wiven\.com\.br\/[^"\s]+)"/g)].map(m=>m[1].replaceAll('&amp;','&')).sort();
-assert.deepEqual(checkoutLinks(html),['https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=74AU6DB&code=direct','https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=3VQNWRZ&code=direct'].sort(),'Each kit must use its assigned Wiven checkout');
+assert.deepEqual(checkoutLinks(html),['https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=74AU6DB&code=direct','https://checkout.wiven.com.br/checkout/cmy5ub2eo3w2d01ofyofoya4b?offer=FR57ENB&code=direct'].sort(),'Each kit must use its assigned Wiven checkout');
 assert(!html.includes('class="button secondary"'),'Both kit buttons must have equal visual emphasis');
 assert.equal((html.match(/class="plan-action"/g)||[]).length,2);
 assert.equal((html.match(/class="plan-trust"/g)||[]).length,2);
