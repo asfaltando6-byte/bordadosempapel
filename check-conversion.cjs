@@ -23,7 +23,7 @@ assert.equal(html.match(/<h1>[\s\S]*?<\/h1>/)[0],before.match(/<h1>[\s\S]*?<\/h1
 const hero=html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
 assert(html.indexOf('class="section results"')<html.indexOf('id="bonuses"'),'Videos must precede the bonuses');
 assert(hero.indexOf('hero-primary-cta')>hero.indexOf('class="hero-art"'));
-assert(hero.indexOf('hero-primary-cta')<hero.indexOf('class="hero-desc"'));
+assert(hero.indexOf('hero-primary-cta')<hero.indexOf('class="delivery-badge"'));
 assert(hero.indexOf('class="lead"')<hero.indexOf('class="hero-art"'));
 assert(hero.indexOf('hero-offer')<hero.indexOf('hero-primary-cta'));
 assert.equal((hero.match(/class="button hero-primary-cta"/g)||[]).length,1);

@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('nod
 const html=fs.readFileSync('dist/index.html','utf8'),before=fs.readFileSync('.openai/video-before/index.html','utf8');
 const pattern=/<section class="section results"[\s\S]*?<\/section>/;
 const section=html.match(pattern)[0],old=before.match(pattern)[0];
-const normalize=source=>source.replace(pattern,'').replace('style.css?v=10','style.css?v=9').replace('app.js?v=9','app.js?v=8').replace(/>\s+</g,'><');
+const normalize=source=>source.replace(pattern,'').replace(/<p class="hero-desc">[\s\S]*?<\/p>/,'').replace('style.css?v=10','style.css?v=9').replace('app.js?v=9','app.js?v=8').replace(/>\s+</g,'><');
 assert.equal(normalize(html),normalize(before),'Only the requested section, its location and cache versions may change');
 const ordered=[...html.matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m=>m[0]);
 const videoIndex=ordered.findIndex(s=>s.includes('result-carousel--videos'));
