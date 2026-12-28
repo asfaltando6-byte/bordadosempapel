@@ -126,3 +126,6 @@ footer{flex-wrap:wrap}
 .result-carousel--videos:focus-within .result-track,.result-carousel--videos:hover .result-track{animation-play-state:paused}
 @media(max-width:650px){.result-carousel--videos .result-group .result-card{width:min(76vw,290px);flex-basis:min(76vw,290px)}.result-carousel--videos .result-track{animation-duration:50s}}
 @media(prefers-reduced-motion:reduce){.result-carousel--videos .result-track{animation:none}}
+
+/* Three remaining kit bonuses. */
+@media(min-width:651px){.bonus-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

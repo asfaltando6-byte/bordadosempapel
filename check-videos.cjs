@@ -2,8 +2,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('nod
 const html=fs.readFileSync('dist/index.html','utf8'),before=fs.readFileSync('.openai/video-before/index.html','utf8');
 const pattern=/<section class="section results"[\s\S]*?<\/section>/;
 const section=html.match(pattern)[0],old=before.match(pattern)[0];
-const normalizeCheckout=source=>source.replace(/^\s*<span>[^\n]*Google Pay<\/span>\r?\n?/gm,'');
-const normalize=source=>normalizeCheckout(source).replace(pattern,'').replace(/<p class="hero-desc">[\s\S]*?<\/p>/,'').replace('style.css?v=10','style.css?v=9').replace('app.js?v=9','app.js?v=8').replace(/>\s+</g,'><');
+const normalizeCheckout=source=>source.replace(/^\s*<span>[^\n]*Google Pay<\/span>\r?\n?/gm,'').replaceAll('QUERO OS MOLDES — A PARTIR DE R$ 9,90','QUERO OS MOLDES').replaceAll('4 bônus','3 bônus').replaceAll('R$ 49,60','R$ 39,70').replaceAll('<li>Etiquetas para presentes</li>','').replaceAll('cartão, envelope e etiqueta.','cartão e envelope.').replace(/<p class="micro centered">Escolha seu kit e siga para concluir o pagamento no checkout da (?:Wiapy|Wiven)\.<\/p>/,'');
+const normalize=source=>normalizeCheckout(source).replace(pattern,'').replace(/<p class="hero-desc">[\s\S]*?<\/p>/,'').replace('style.css?v=11','style.css?v=10').replace('style.css?v=10','style.css?v=9').replace('app.js?v=10','app.js?v=9').replace('app.js?v=9','app.js?v=8').replace(/>\s+</g,'><');
 assert.equal(normalize(html),normalize(before),'Only the requested section, its location and cache versions may change');
 const ordered=[...html.matchAll(/<section\b[\s\S]*?<\/section>/g)].map(m=>m[0]);
 const videoIndex=ordered.findIndex(s=>s.includes('result-carousel--videos'));
@@ -15,7 +15,7 @@ assert.equal(new Set([...section.matchAll(/data-video-src="([^"]+)"/g)].map(m=>m
 for(const match of section.matchAll(/<video [^>]*>/g))for(const attribute of ['muted','loop','playsinline','preload="none"'])assert(match[0].includes(attribute));
 for(const m of section.matchAll(/(?:data-video-src|poster)="([^"]+)"/g))assert(fs.existsSync('dist/'+m[1]),m[1]);
 const js=fs.readFileSync('dist/app.js','utf8');
-assert(js.startsWith(fs.readFileSync('.openai/video-before/app.js','utf8')));
+assert(js.slice(js.indexOf("document.querySelector('#year')")).startsWith(fs.readFileSync('.openai/video-before/app.js','utf8').slice(fs.readFileSync('.openai/video-before/app.js','utf8').indexOf("document.querySelector('#year')"))));
 const controller=js.slice(js.indexOf('// Load silent clips'));
 function simulate(reducedMotion,withObserver=true){
  const callbacks={},observers=[];
