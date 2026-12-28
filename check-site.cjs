@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert');const html=fs.readFileSync('dist/index.html','utf8');
-assert(html.includes('href="https://checkout.wiven.com.br/checkout/cmy5td9nq1r2301ppagshg5zn?offer=74AU6DB&amp;code=direct"'));
-assert(html.includes('href="https://checkout.wiven.com.br/checkout/cmy5ub2eo3w2d01ofyofoya4b?offer=FR57ENB&amp;code=direct"'));
+assert(html.includes('href="https://pay.wiapy.com/6b0fef01a3f9e70cf17829e5"'));
+assert(html.includes('href="https://pay.wiapy.com/6b0ff07ba3f9e70cf178c579"'));
 assert(!html.includes('<dialog'));
 assert(!html.includes('fonts.googleapis'));
 const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)[1];
